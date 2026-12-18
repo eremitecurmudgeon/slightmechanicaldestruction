@@ -146,31 +146,9 @@ void SP_model_spawn (edict_t *ent)
 	// Change framenumbers to last frame to play
 	ent->framenumbers += ent->startframe;
 
-	if (ent->bleft)
-	{
-		VectorCopy (ent->bleft, ent->mins);
-	}
-	else
-	{
-		if (ent->solid != SOLID_NOT)
-		{
-			gi.dprintf("%s solid with no bleft vector at %s\n", ent->classname, vtos(ent->s.origin));
-			ent->solid = SOLID_NOT;
-		}
-	}
-
-	if (ent->tright)
-	{
-		VectorCopy (ent->tright, ent->maxs);
-	}
-	else
-	{
-		if (ent->solid != SOLID_NOT)
-		{
-			gi.dprintf("%s solid with no tright vector at %s\n", ent->classname, vtos(ent->s.origin));
-			ent->solid = SOLID_NOT;
-		}
-	}
+	// Changed by JU - Always copy bleft/tright bounds for solid model_spawn entities
+	VectorCopy (ent->bleft, ent->mins);
+	VectorCopy (ent->tright, ent->maxs);
 
 //	if(ent->movewith && (ent->solid == SOLID_BBOX))
 	if(ent->movewith)

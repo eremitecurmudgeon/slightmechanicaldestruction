@@ -629,7 +629,6 @@ void infantry_start_roll(edict_t *self)
 {
 	if (self->monsterinfo.aiflags & AI_DUCKED)
 		return;
-
 	self->bobframe = 0;
 	self->monsterinfo.aiflags |= AI_DUCKED;
 	self->maxs[2] -= 32;
@@ -637,7 +636,9 @@ void infantry_start_roll(edict_t *self)
 	self->monsterinfo.pausetime = level.time + INF_ROLL_TIME + FRAMETIME;
 	self->avelocity[2] = self->moreflags * (360.0 / INF_ROLL_TIME);
 	self->bob = self->s.origin[2];
-	self->s.origin[2] += inf_roll_z[self->bobframe++];
+	// Changed by JU - Prevent out-of-bounds read on inf_roll_z array
+	if (self->bobframe < 5)
+		self->s.origin[2] += inf_roll_z[self->bobframe++];
 	gi.linkentity(self);
 }
 
@@ -651,7 +652,9 @@ void infantry_roll(edict_t *self)
 	else
 	{
 		self->monsterinfo.aiflags |= AI_HOLD_FRAME;
-		self->s.origin[2] += inf_roll_z[self->bobframe++];
+		// Changed by JU - Prevent out-of-bounds read on inf_roll_z array
+		if (self->bobframe < 5)
+			self->s.origin[2] += inf_roll_z[self->bobframe++];
 		ai_strafe(self, INF_ROLL_DIST);
 		gi.linkentity(self);
 	}

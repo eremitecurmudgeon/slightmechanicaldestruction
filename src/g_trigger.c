@@ -1793,14 +1793,14 @@ entlist_t DoNotMove[] = {
 
 void trans_ent_filename (char *filename)
 {
-	char *gamedirname = "";
 	char *cfgdir;
 	char *savedirfilename = "save/trans.ent";
-
+	// Changed by JU - Replace unsafe strcat on string literal with bounded snprintf
+	char gamedirname[MAX_QPATH] = "";
 	cvar_t	*gamedircvar = gi.cvar("gamedir", "", 0);
-	if(strlen(gamedircvar->string))
+	if(gamedircvar->string[0])
 	{
-		gamedirname = strcat(gamedircvar->string, "/");
+		snprintf(gamedirname, sizeof(gamedirname), "%s/", gamedircvar->string);
 	}
 #ifdef _WIN32
 	char *cur;

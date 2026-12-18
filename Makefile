@@ -98,7 +98,8 @@ endif
 ifeq ($(OSTYPE), Darwin)
 LDFLAGS := -shared -arch $(YQ2_ARCH)
 else
-LDFLAGS := -shared
+# Changed by JU - Prevent dynamic linker collisions with libc or libm
+LDFLAGS := -shared -Wl,-Bsymbolic
 endif
 
 # ----------

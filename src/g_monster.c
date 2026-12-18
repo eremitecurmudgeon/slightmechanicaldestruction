@@ -527,29 +527,32 @@ Using a monster makes it angry at the current activator
 */
 void monster_use (edict_t *self, edict_t *other, edict_t *activator)
 {
-	if (self->enemy)
-		return;
-	if (self->health <= 0)
-		return;
-	if (activator->flags & FL_NOTARGET)
-		return;
-	if (!(activator->client) && !(activator->monsterinfo.aiflags & AI_GOOD_GUY))
-		return;
-	if (activator->flags & FL_DISGUISED)
-		return;
+        if (self->enemy)
+                return;
+        if (self->health <= 0)
+                return;
+        // Changed by JU - Guard against NULL activator in monster_use
+        if (!activator)
+                return;
+        if (activator->flags & FL_NOTARGET)
+                return;
+        if (!(activator->client) && !(activator->monsterinfo.aiflags & AI_GOOD_GUY))
+                return;
+        if (activator->flags & FL_DISGUISED)
+                return;
 
-	// if monster is "used" by player, turn off good guy stuff
-	if (activator->client)
-	{
-		self->spawnflags &= ~SF_MONSTER_GOODGUY;
-		self->monsterinfo.aiflags &= ~(AI_GOOD_GUY + AI_FOLLOW_LEADER);
-		if (self->dmgteam && !Q_stricmp(self->dmgteam,"player"))
-			self->dmgteam = NULL;
-	}
+        // if monster is "used" by player, turn off good guy stuff
+        if (activator->client)
+        {
+                self->spawnflags &= ~SF_MONSTER_GOODGUY;
+                self->monsterinfo.aiflags &= ~(AI_GOOD_GUY + AI_FOLLOW_LEADER);
+                if (self->dmgteam && !Q_stricmp(self->dmgteam,"player"))
+                        self->dmgteam = NULL;
+        }
 
 // delay reaction so if the monster is teleported, its sound is still heard
-	self->enemy = activator;
-	FoundTarget (self);
+        self->enemy = activator;
+        FoundTarget (self);
 }
 
 

@@ -738,7 +738,8 @@ extern	cvar_t	*developer;
 extern	cvar_t	*fmod_nomusic;
 extern	cvar_t	*footstep_sounds;
 extern	cvar_t	*fov;
-extern	cvar_t	*gl_clear;
+// Changed by JU - Replace deprecated gl_clear with r_clear
+extern	cvar_t	*r_clear;
 extern  cvar_t  *gl_driver;
 extern	cvar_t	*gl_driver_fog;   // Name of dll to load for Default OpenGL mode
 extern	cvar_t	*hand;
@@ -749,7 +750,8 @@ extern	cvar_t	*jump_kick;
 extern	cvar_t	*lazarus_cd_loop;
 extern	cvar_t	*lazarus_cl_gun;
 extern	cvar_t	*lazarus_crosshair;
-extern	cvar_t	*lazarus_gl_clear;
+// Changed by JU - Replace deprecated gl_clear with r_clear
+extern	cvar_t	*lazarus_r_clear;
 extern	cvar_t	*lazarus_joyp;
 extern	cvar_t	*lazarus_joyy;
 extern	cvar_t	*lazarus_pitch;
@@ -1816,7 +1818,7 @@ struct edict_s
 	float		fog_far;
 	float		fog_density;
 	int			fog_index;
-	int			fogclip;		// only used by worldspawn to indicate whether gl_clear
+	int			fogclip;		// only used by worldspawn to indicate whether r_clear
 								// should be forced to a good value for fog obscuration
 								// of HOM
 

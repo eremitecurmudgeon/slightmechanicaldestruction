@@ -228,8 +228,9 @@ void Do_Text_Display(edict_t *activator, int flags, char *message)
 	if(flags & 1)
 	{
 		cvar_t			*basedir, *gamedir;
-		char			filename[256];
-		char			pakfile[256];
+		// Changed by JU - Increase path buffers and use bounded snprintf in Do_Text_Display
+		char			filename[512];
+		char			pakfile[1024];
 		char			textname[128];
 		int				k, num, numitems;
 		qboolean		in_pak;
@@ -239,17 +240,19 @@ void Do_Text_Display(edict_t *activator, int flags, char *message)
 
 		basedir = gi.cvar("basedir", "", 0);
 		gamedir = gi.cvar("gamedir", "", 0);
-		strcpy(filename,basedir->string);
 		if(strlen(gamedir->string))
 		{
-			strcat(filename,"/");
-			strcat(filename,gamedir->string);
+			snprintf(filename, sizeof(filename), "%s/%s", basedir->string, gamedir->string);
+		}
+		else
+		{
+			snprintf(filename, sizeof(filename), "%s", basedir->string);
 		}
 		// First check for existence of text file in pak0.pak -> pak9.pak
 		in_pak = false;
 		for(i=0; i<=9 && !in_pak; i++)
 		{
-			sprintf(pakfile,"%s/pak%d.pak",filename,i);
+			snprintf(pakfile, sizeof(pakfile), "%s/pak%d.pak", filename, i);
 			if (NULL != (f = fopen(pakfile, "rb")))
 			{
 				num=fread(&pakheader,1,sizeof(pak_header_t),f);
@@ -261,7 +264,7 @@ void Do_Text_Display(edict_t *activator, int flags, char *message)
 						pakheader.id[3] == 'K'     )
 					{
 						numitems = pakheader.dsize/sizeof(pak_item_t);
-						sprintf(textname,"maps/%s",message);
+						snprintf(textname, sizeof(textname), "maps/%s", message);
 						fseek(f,pakheader.dstart,SEEK_SET);
 						for(k=0; k<numitems && !in_pak; k++)
 						{
@@ -291,12 +294,11 @@ void Do_Text_Display(edict_t *activator, int flags, char *message)
 		}
 		if(!in_pak)
 		{
-			strcat(filename,"/maps/");
-			strcat(filename,message);
-			f = fopen(filename,"rb");
+			snprintf(pakfile, sizeof(pakfile), "%s/maps/%s", filename, message);
+			f = fopen(pakfile,"rb");
 			if(!f)
 			{
-				gi.dprintf("File not found:%s\n",filename);
+				gi.dprintf("File not found:%s\n",pakfile);
 				return;
 			}
 			fseek(f,0,SEEK_END);

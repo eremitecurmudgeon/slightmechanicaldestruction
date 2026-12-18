@@ -1786,8 +1786,10 @@ typedef struct
 
 void actor_files ()
 {
+	// Changed by JU - Prevent path buffer overflows in actor_files
 	char			path[256];
 	char			filename[256];
+	char			fullpath[1024];
 	int				s_match, w_match[2];
 	int				i, j, k;
 	int				num_actors = 0;
@@ -1855,9 +1857,9 @@ void actor_files ()
 			num_actors++;
 
 			if(!Q_stricmp(e->usermodel,"male") || !Q_stricmp(e->usermodel,"female")) {
-				sprintf(path, "player/%s/",e->usermodel);
+				snprintf(path, sizeof(path), "player/%s/",e->usermodel);
 			} else {
-				sprintf(path, "../players/%s/",e->usermodel);
+				snprintf(path, sizeof(path), "../players/%s/",e->usermodel);
 			}
 
 			for(j=0; j<NUM_ACTOR_SOUNDS; j++) {
@@ -1868,8 +1870,8 @@ void actor_files ()
 				// If it's NOT a custom model, start by looking in game folder
 				if(strlen(gamedir->string))
 				{
-					sprintf(filename,"%s/%s/sound/%s%s",basedir->string,gamedir->string,path,wavname[j]);
-					f = fopen(filename,"r");
+					snprintf(fullpath, sizeof(fullpath), "%s/%s/sound/%s%s",basedir->string,gamedir->string,path,wavname[j]);
+					f = fopen(fullpath, "r");
 					if(f) {
 						fclose(f);
 						strcpy(filename,path);
@@ -1879,7 +1881,7 @@ void actor_files ()
 					}
 
 					// Search paks in game folder
-					sprintf(filename,"sound/%s%s",path,wavname[j]);
+					snprintf(fullpath, sizeof(fullpath), "sound/%s%s",path,wavname[j]);
 					if (InPak(basedir->string,gamedir->string,filename)) {
 						strcpy(filename,path);
 						strcat(filename,wavname[j]);
@@ -1889,8 +1891,8 @@ void actor_files ()
 				}
 
 				// Search in baseq2 for external file
-				sprintf(filename,"%s/baseq2/sound/%s%s",basedir->string,path,wavname[j]);
-				f = fopen(filename,"r");
+				snprintf(fullpath, sizeof(fullpath), "%s/baseq2/sound/%s%s",basedir->string,path,wavname[j]);
+				f = fopen(fullpath, "r");
 				if(f) {
 					fclose(f);
 					strcpy(filename,path);
@@ -1900,7 +1902,7 @@ void actor_files ()
 				}
 
 				// Search paks in baseq2
-				sprintf(filename,"sound/%s%s",path,wavname[j]);
+				snprintf(fullpath, sizeof(fullpath), "sound/%s%s",path,wavname[j]);
 				if (InPak(basedir->string,"baseq2",filename)) {
 					strcpy(filename,path);
 					strcat(filename,wavname[j]);
@@ -1910,8 +1912,8 @@ void actor_files ()
 
 				if(strlen(cddir->string)) {
 					// Search in cddir (minimal installation)
-					sprintf(filename,"%s/baseq2/sound/%s%s",cddir->string,path,wavname[j]);
-					f = fopen(filename,"r");
+					snprintf(fullpath, sizeof(fullpath), "%s/baseq2/sound/%s%s",cddir->string,path,wavname[j]);
+					f = fopen(fullpath, "r");
 					if(f) {
 						fclose(f);
 						strcpy(filename,path);
@@ -1921,7 +1923,7 @@ void actor_files ()
 					}
 
 					// Search paks in baseq2
-					sprintf(filename,"sound/%s%s",path,wavname[j]);
+					snprintf(fullpath, sizeof(fullpath), "sound/%s%s",path,wavname[j]);
 					if (InPak(cddir->string,"baseq2",filename)) {
 						strcpy(filename,path);
 						strcat(filename,wavname[j]);
@@ -1931,7 +1933,7 @@ void actor_files ()
 				}
 
 				// If sound is STILL not found, use normal male sounds
-				sprintf(filename,"player/male/%s",wavname[j]);
+				snprintf(filename, sizeof(filename),"player/male/%s",wavname[j]);
 				e->actor_sound_index[j] = gi.soundindex(filename);
 			}
 		}
@@ -1957,7 +1959,7 @@ void actor_files ()
 				}
 			}
 
-			sprintf(filename,"players/%s/",e->usermodel);
+			snprintf(filename, sizeof(filename),"players/%s/",e->usermodel);
 			switch(e->actor_weapon[k]) {
 			case 2: strcat(filename,"w_shotgun.md2");		break;
 			case 3:	strcat(filename,"w_sshotgun.md2");		break;
@@ -1974,8 +1976,8 @@ void actor_files ()
 			if(strlen(gamedir->string))
 			{
 				// Start in game folder
-				sprintf(path,"%s/%s/%s",basedir->string,gamedir->string,filename);
-				f = fopen(path,"r");
+				snprintf(fullpath, sizeof(fullpath), "%s/%s/%s",basedir->string,gamedir->string,filename);
+				f = fopen(fullpath, "r");
 				if(f) {
 					fclose(f);
 					e->actor_model_index[k] = gi.modelindex(filename);
@@ -1990,8 +1992,8 @@ void actor_files ()
 			}
 
 			// Search in baseq2 for external file
-			sprintf(path,"%s/baseq2/%s",basedir->string,filename);
-			f = fopen(path,"r");
+			snprintf(fullpath, sizeof(fullpath), "%s/baseq2/%s",basedir->string,filename);
+			f = fopen(fullpath, "r");
 			if(f) {
 				fclose(f);
 				e->actor_model_index[k] = gi.modelindex(filename);
@@ -2006,8 +2008,8 @@ void actor_files ()
 
 			if(strlen(cddir->string)) {
 				// Search CD for minimal installations
-				sprintf(path,"%s/baseq2/%s",cddir->string,filename);
-				f = fopen(path,"r");
+				snprintf(fullpath, sizeof(fullpath), "%s/baseq2/%s",cddir->string,filename);
+				f = fopen(fullpath, "r");
 				if(f) {
 					fclose(f);
 					e->actor_model_index[k] = gi.modelindex(filename);
@@ -2022,13 +2024,13 @@ void actor_files ()
 			}
 
 			// If sound is STILL not found, start the fuck over and look for weapon.md2
-			sprintf(filename,"players/%s/weapon.md2",e->usermodel);
+			snprintf(filename, sizeof(filename),"players/%s/weapon.md2",e->usermodel);
 
 			if(strlen(gamedir->string))
 			{
 				// Start in game folder
-				sprintf(path,"%s/%s/%s",basedir->string,gamedir->string,filename);
-				f = fopen(path,"r");
+				snprintf(fullpath, sizeof(fullpath), "%s/%s/%s",basedir->string,gamedir->string,filename);
+				f = fopen(fullpath, "r");
 				if(f) {
 					fclose(f);
 					e->actor_model_index[k] = gi.modelindex(filename);
@@ -2043,8 +2045,8 @@ void actor_files ()
 			}
 
 			// Search in baseq2 for external file
-			sprintf(path,"%s/baseq2/%s",basedir->string,filename);
-			f = fopen(path,"r");
+			snprintf(fullpath, sizeof(fullpath), "%s/baseq2/%s",basedir->string,filename);
+			f = fopen(fullpath, "r");
 			if(f) {
 				fclose(f);
 				e->actor_model_index[k] = gi.modelindex(filename);
@@ -2059,8 +2061,8 @@ void actor_files ()
 
 			if(strlen(cddir->string)) {
 				// Search CD for minimal installations
-				sprintf(path,"%s/baseq2/%s",cddir->string,filename);
-				f = fopen(path,"r");
+				snprintf(fullpath, sizeof(fullpath), "%s/baseq2/%s",cddir->string,filename);
+				f = fopen(fullpath, "r");
 				if(f) {
 					fclose(f);
 					e->actor_model_index[k] = gi.modelindex(filename);
@@ -2075,7 +2077,7 @@ void actor_files ()
 			}
 
 			// And if it's STILL not found, use
-			sprintf(filename,"players/male/weapon.md2");
+			snprintf(filename, sizeof(filename),"players/male/weapon.md2");
 			e->actor_model_index[k] = gi.modelindex(filename);
 		}
 		if(e->health > 0)

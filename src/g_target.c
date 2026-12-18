@@ -374,6 +374,8 @@ Lazarus spawnflags:
 */
 void use_target_changelevel (edict_t *self, edict_t *other, edict_t *activator)
 {
+	// Changed by JU - Loop index for item stripping and camera cleanup
+	int inv_idx;
 	edict_t	*transition;
 	extern	int	nostatus;
 
@@ -472,7 +474,8 @@ void use_target_changelevel (edict_t *self, edict_t *other, edict_t *activator)
 		if ((self->spawnflags & 4) && activator->client && !deathmatch->value && !coop->value)
 		{
 			nostatus = 1;
-			stuffcmd(activator,"cl_gun 0;crosshair 0\n");
+			// Changed by JU - Avoid clobbering client cl_gun cvar on NO_GUN level change
+			stuffcmd(activator,"crosshair 0\n");
 			activator->client->pers.hand = 2;
 		}
 
@@ -498,14 +501,14 @@ void use_target_changelevel (edict_t *self, edict_t *other, edict_t *activator)
 
 	if (self->spawnflags & 1)
 	{
-		int n;
 		if (activator && activator->client)
 		{
-			for (n = 0; n < MAX_ITEMS; n++)
+			// Changed by JU - Bound inventory loop to game.num_items instead of MAX_ITEMS
+			for (inv_idx = 0; inv_idx < game.num_items; inv_idx++)
 			{
 				// Keep blaster
-				if (!(itemlist[n].flags & IT_WEAPON) || itemlist[n].weapmodel != WEAP_BLASTER )
-					activator->client->pers.inventory[n] = 0;
+				if (!(itemlist[inv_idx].flags & IT_WEAPON) || itemlist[inv_idx].weapmodel != WEAP_BLASTER )
+					activator->client->pers.inventory[inv_idx] = 0;
 			}
 			// Switch to blaster
 			if ( activator->client->pers.inventory[ITEM_INDEX(FindItem("blaster"))] )
@@ -530,6 +533,18 @@ void use_target_changelevel (edict_t *self, edict_t *other, edict_t *activator)
 			transition = G_Find(transition,FOFS(classname),"trigger_transition");
 		}
 	}
+
+	// Changed by JU - Close active cutscene camera or chasecam before intermission
+	for (inv_idx = 1; inv_idx <= maxclients->value; inv_idx++)
+	{
+		edict_t *cl_ent = &g_edicts[inv_idx];
+		if (!cl_ent->inuse || !cl_ent->client)
+			continue;
+		if (cl_ent->client->spycam)
+			camera_off(cl_ent);
+		cl_ent->client->pers.chasetoggle = 0;
+	}
+
 	BeginIntermission (self);
 }
 
@@ -1836,7 +1851,8 @@ void use_target_anger(edict_t *self, edict_t *other, edict_t *activator)
 							kill_me = best_target;
 						}
 					}
-					if (kill_me)
+					// Changed by JU - Verify target entity is inuse and a valid monster
+					if (kill_me && kill_me->inuse && (kill_me->svflags & SVF_MONSTER))
 					{
 						// Make whatever a "good guy" so the monster will try to kill it!
 						kill_me->monsterinfo.aiflags |= AI_GOOD_GUY;
@@ -3045,7 +3061,9 @@ void SP_target_attractor(edict_t *self)
 ===================================================================*/
 void use_target_CD (edict_t *self, edict_t *other, edict_t *activator)
 {
-	gi.configstring (CS_CDTRACK, va("%d",self->sounds));
+	// Changed by JU - ignore invalid or unset CD track numbers
+	if (self->sounds > 1)
+		gi.configstring (CS_CDTRACK, va("%d",self->sounds));
 	if ((self->dmg > 0) && (!deathmatch->value) && (!coop->value))
 		stuffcmd(&g_edicts[1],va("cd_loopcount %d\n",self->dmg));
 
@@ -4037,7 +4055,8 @@ void button_touch (edict_t *self, edict_t *other, cplane_t *plane, csurface_t *s
 void Think_CalcMoveSpeed (edict_t *self);
 void Think_SpawnDoorTrigger (edict_t *ent);
 void func_train_find (edict_t *self);
-void clone (edict_t *self, edict_t *other, edict_t *activator)
+// Changed by JU - Rename clone() to target_clone() to avoid libc clone(2) collision
+void target_clone (edict_t *self, edict_t *other, edict_t *activator)
 {
 	edict_t	*parent;
 	edict_t	*child;
@@ -4277,7 +4296,8 @@ void SP_target_clone (edict_t *self)
 		G_FreeEdict(self);
 		return;
 	}
-	self->use = clone;
+	// Changed by JU - Rename clone() to target_clone() to avoid libc clone(2) collision
+	self->use = target_clone;
 	if (self->spawnflags & 1)
 	{
 		self->think = target_clone_starton;

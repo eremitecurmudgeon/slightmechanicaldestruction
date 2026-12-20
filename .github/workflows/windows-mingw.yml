@@ -15,11 +15,13 @@ jobs:
       matrix:
         include:
           - arch: x86_64
-            pkg: gcc-mingw-w64-x86-64
+            cc_pkg: gcc-mingw-w64-x86-64
+            bin_pkg: binutils-mingw-w64-x86-64
             cc: x86_64-w64-mingw32-gcc
             objdump: x86_64-w64-mingw32-objdump
           - arch: i686
-            pkg: gcc-mingw-w64-i686
+            cc_pkg: gcc-mingw-w64-i686
+            bin_pkg: binutils-mingw-w64-i686
             cc: i686-w64-mingw32-gcc
             objdump: i686-w64-mingw32-objdump
 
@@ -30,13 +32,14 @@ jobs:
       - name: Install MinGW-w64 toolchain
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
-            make "${{ matrix.pkg }}"
+          sudo apt-get install -y -qq --no-install-recommends \
+            make "${{ matrix.cc_pkg }}" "${{ matrix.bin_pkg }}"
 
       - name: Build release/game.dll
         run: |
+          make clean || true
           make OSTYPE=Windows CC="${{ matrix.cc }}" \
-            LDFLAGS="-shared -static-libgcc" smd
+            LDFLAGS="-shared -static-libgcc"
           test -f release/game.dll
           "${{ matrix.objdump }}" -p release/game.dll \
-            | grep -A 10 "Export Address Table"
+            | grep -A 6 "Export Address Table"

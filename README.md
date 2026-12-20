@@ -1,6 +1,6 @@
 # Slight Mechanical Destruction (Yamagi Quake II Fork)
 
-[![Windows MinGW-w64 Build](https://github.comslightmechanicaldestruction/actions/workflows/windows-mingw.yml/badge.svg)](https://github.comslightmechanicaldestruction/actions/workflows/windows-mingw.yml)
+[![Windows MinGW-w64 Build](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/windows-mingw.yml/badge.svg)](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/windows-mingw.yml)
 
 Community fork of Slight Mechanical Destruction (SMD) for Yamagi Quake II,
 maintained by **Eremite Curmudgeon**.

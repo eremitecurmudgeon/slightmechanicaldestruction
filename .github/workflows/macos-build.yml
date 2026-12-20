@@ -1,0 +1,21 @@
+name: macOS Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  macos:
+    name: macOS
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build release/game.dylib
+        run: |
+          make clean all
+          ls -la release/
+          test -f release/game.dylib

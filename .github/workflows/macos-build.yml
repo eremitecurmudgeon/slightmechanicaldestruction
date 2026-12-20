@@ -16,6 +16,6 @@ jobs:
 
       - name: Build release/game.dylib
         run: |
-          make clean all
+          make clean all OSTYPE=Darwin
           ls -la release/
           test -f release/game.dylib

@@ -1,0 +1,42 @@
+name: Windows MinGW-w64 Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build:
+    name: MinGW-w64 (${{ matrix.arch }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            pkg: gcc-mingw-w64-x86-64
+            cc: x86_64-w64-mingw32-gcc
+            objdump: x86_64-w64-mingw32-objdump
+          - arch: i686
+            pkg: gcc-mingw-w64-i686
+            cc: i686-w64-mingw32-gcc
+            objdump: i686-w64-mingw32-objdump
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install MinGW-w64 toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            make "${{ matrix.pkg }}"
+
+      - name: Build release/game.dll
+        run: |
+          make OSTYPE=Windows CC="${{ matrix.cc }}" \
+            LDFLAGS="-shared -static-libgcc" smd
+          test -f release/game.dll
+          "${{ matrix.objdump }}" -p release/game.dll \
+            | grep -A 10 "Export Address Table"

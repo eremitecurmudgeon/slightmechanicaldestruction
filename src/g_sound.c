@@ -1,4 +1,6 @@
 #include "g_local.h"
+/* Changed by EC: uintptr_t for callback pointer/int casts */
+#include <stdint.h>
 
 #ifdef DISABLE_FMOD
 void PlayFootstep (edict_t *ent, footstep_t index)	{}
@@ -956,7 +958,8 @@ signed char EndStream(FSOUND_STREAM *stream,void *buff,int len,int param)
 {
 	edict_t	*e;
 
-	e = (edict_t *)param;
+	/* Changed by EC: cast via uintptr_t */
+	e = (edict_t *)(uintptr_t)param;
 	if(!e)
 		return TRUE;
 	if(!e->inuse)
@@ -1115,7 +1118,11 @@ int FMOD_PlaySound(edict_t *ent)
 			if(ent->channel >= 0)
 			{
 				ent->spawnflags &= ~SF_PLAYBACK_TURNED_OFF;
-				FSOUND_Stream_SetEndCallback((FSOUND_STREAM *)ent->stream,EndStream,(int)ent);
+				/* Changed by EC: cast via uintptr_t */
+				FSOUND_Stream_SetEndCallback(
+					(FSOUND_STREAM *)ent->stream,
+					EndStream,
+					(int)(uintptr_t)ent);
 				return 1;
 			}
 			else
@@ -1254,9 +1261,7 @@ qboolean FMOD_IsPlaying(edict_t *ent)
 
 void Use_Target_Playback (edict_t *ent, edict_t *other, edict_t *activator)
 {
-	vec3_t		pos = {0, 0, 0};
-	vec3_t		vel = {0, 0, 0};
-	int			volume = 255;
+	/* Changed by EC: removed unused pos, vel, volume */
 
 	if(fmod_nomusic->value && (ent->spawnflags & SF_PLAYBACK_MUSIC))
 		return;

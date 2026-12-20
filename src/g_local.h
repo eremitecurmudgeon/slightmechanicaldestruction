@@ -24,6 +24,15 @@
  #define DISABLE_FMOD
 #endif
 
+/* Changed by EC: portable mkdir wrapper for Windows and POSIX */
+#ifdef _WIN32
+#include <direct.h>
+#define SMD_MKDIR(path, mode) _mkdir(path)
+#else
+#include <sys/stat.h>
+#define SMD_MKDIR(path, mode) mkdir((path), (mode))
+#endif
+
 // protocol bytes that can be directly added to messages
 #define	svc_muzzleflash		1
 #define	svc_muzzleflash2	2

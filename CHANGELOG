@@ -18,6 +18,10 @@ Slight Mechanical Destruction ---------------------------------------------
 Changes and Updates -------------------------------------------------------
 
 
+* Resolved Windows MinGW-w64 cross-compilation errors and warnings across
+  both x86_64 and i686 targets so release/game.dll builds with zero
+  compiler warnings.
+
 * Fixed the known door-closing crash when a monster (living or dead) 
   is blocking a doorway.
 
@@ -47,6 +51,36 @@ Changes and Updates -------------------------------------------------------
 
 
 Change Log ----------------------------------------------------------------
+
+
+fmod.h
+
+ - Guarded #define _cdecl with #ifndef _cdecl to avoid redefining the
+   built-in macro under MinGW-w64
+
+
+g_local.h, g_misc.c, g_monster.c, & g_patchplayermodels.c
+
+ - Added portable SMD_MKDIR(path, mode) wrapper in g_local.h mapping to
+   _mkdir(path) on _WIN32 and mkdir((path), (mode)) on POSIX
+
+ - Updated mkdir() call sites in g_misc.c, g_monster.c, and
+   g_patchplayermodels.c to use SMD_MKDIR() with octal mode 0755
+
+
+g_sound.c
+
+ - Included <stdint.h> and routed EndStream and
+   FSOUND_Stream_SetEndCallback() pointer/integer casts through uintptr_t
+
+ - Removed unused local variables pos, vel, and volume in
+   Use_Target_Playback()
+
+
+q_shared.c & q_shared.h
+
+ - Guarded MSVC-only #pragma warning directives in q_shared.h and
+   #pragma optimize directives in q_shared.c with #ifdef _MSC_VER
 
 
 Makefile
@@ -372,5 +406,3 @@ appreciate a link to the Lazarus site, currently http://planetquake.com/lazarus.
 
 David Hyde
 rascal@vicksburg.com
-
-

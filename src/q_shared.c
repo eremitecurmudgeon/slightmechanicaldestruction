@@ -6,7 +6,10 @@ vec3_t vec3_origin = {0,0,0};
 
 #ifdef _WIN32
 #define GCC_COMP
+/* Changed by EC: guard MSVC-only pragma optimize */
+#ifdef _MSC_VER
 #pragma optimize( "", off )
+#endif
 #endif
 
 void RotatePointAroundVector( vec3_t dst, const vec3_t dir, const vec3_t point, float degrees )
@@ -65,7 +68,10 @@ void RotatePointAroundVector( vec3_t dst, const vec3_t dir, const vec3_t point, 
 }
 
 #ifdef _WIN32
+/* Changed by EC: guard MSVC-only pragma optimize */
+#ifdef _MSC_VER
 #pragma optimize( "", on )
+#endif
 #endif
 
 

@@ -10,7 +10,10 @@
 //===============================================================================================
 
 #if defined(__GNUC__) && defined(WIN32)
+       /* Changed by EC: avoid redefining built-in _cdecl */
+       #ifndef _cdecl
        #define _cdecl
+       #endif
 #endif /* defined(__GNUC__) && defined(WIN32) */
 
 #if defined(PLATFORM_LINUX)

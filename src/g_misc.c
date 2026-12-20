@@ -3890,15 +3890,15 @@ int PatchDeadSoldier ()
 
 	// save new model
 	sprintf (outfilename, "%s/models", gamedir->string);	// make some dirs if needed
-	mkdir (outfilename, 755);
+	SMD_MKDIR (outfilename, 0755);
 	strcat (outfilename,"/deadbods");
-	mkdir (outfilename, 755);
+	SMD_MKDIR (outfilename, 0755);
 	strcat (outfilename,"/dude");
-	mkdir (outfilename, 755);
+	SMD_MKDIR (outfilename, 0755);
 	sprintf (outfilename, "%s/%s", gamedir->string, DEADSOLDIER_MODEL);
 	p = strstr(outfilename,"/tris.md2");
 	*p = 0;
-	mkdir (outfilename, 755);
+	SMD_MKDIR (outfilename, 0755);
 
 	sprintf (outfilename, "%s/%s", gamedir->string, DEADSOLDIER_MODEL);
 

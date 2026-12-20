@@ -133,9 +133,9 @@ int PatchPlayerModels (char *modelname)
 
 	// save new player model
 	sprintf (outfilename, "%s/players", game->string);	// make some dirs if needed
-	mkdir (outfilename, 755);
+	SMD_MKDIR (outfilename, 0755);
 	sprintf (outfilename, "%s/players/%s", game->string, modelname);
-	mkdir (outfilename, 755);
+	SMD_MKDIR (outfilename, 0755);
 	sprintf (outfilename, "%s/players/%s/tris.md2", game->string, modelname);
 
 	if ( !(outfile = fopen (outfilename, "wb")) )

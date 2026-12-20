@@ -2,6 +2,7 @@
 
 [![Windows MinGW-w64 Build](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/windows-mingw.yml/badge.svg)](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/windows-mingw.yml)
 [![Linux Build](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/linux-build.yml/badge.svg)](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/linux-build.yml)
+[![macOS Build](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/macos-build.yml/badge.svg)](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/macos-build.yml)
 
 Community fork of Slight Mechanical Destruction (SMD) for Yamagi Quake II,
 maintained by **Eremite Curmudgeon**.

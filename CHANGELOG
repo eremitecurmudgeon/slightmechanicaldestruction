@@ -1,0 +1,376 @@
+Eremite Curmudgeon 2026-12-20
+
+
+
+Slight Mechanical Destruction ---------------------------------------------
+
+
+ Much hard work by many people preceded my minor tinkering. They are owed
+ credit for their work on, and contributions to, the Yamagi YQuake2 engine,
+ games, and drivers. So is the author of Slight Mechanical Destruction, the
+ creators of the artwork, those who ported it to Yamagi YQuake2 on Linux,
+ and those who later updated that port. From ID Software to this moment,
+ the list of people who have touched some piece of this is enormous. Since
+ I can't list everyone, I only wish to thank them all.
+
+
+
+Changes and Updates -------------------------------------------------------
+
+
+* Fixed the known door-closing crash when a monster (living or dead) 
+  is blocking a doorway.
+
+* Fixed weapon viewmodel visibility ("cl_gun") so the gun is no longer 
+  permanently hidden after cutscenes, zoom states, or NO_GUN map 
+  transitions.
+
+* Fixed a crash in SMD1 when activating the DNA scanner / laser gate 
+  button for the equipment cache (caused by a Linux dynamic linker 
+  symbol collision between the mod's clone() function and libc's clone() 
+  syscall).
+
+* Fixed multiple 64-bit Linux memory corruption, out-of-bounds array, 
+  and NULL-pointer dereference crashes across map transitions, text 
+  displays, and enemy behaviors.
+
+* Replaced deprecated gl_clear cvar references with r_clear to 
+  eliminate console errors on modern engines.
+
+* Seed RNG in InitGame() and fall back to a random baseq2 music track (2-11)
+  when worldspawn or target_cd lacks a valid track (> 1), preventing
+  "OGG_PlayTrack: 0 out of range." errors in qconsole.log
+
+* Increased path buffer sizes (filename[512], pakfile[1024]) and replaced
+  unsafe strcpy/strcat/sprintf calls with bounded snprintf() in
+  Do_Text_Display() in src/p_text.c.
+
+
+Change Log ----------------------------------------------------------------
+
+
+Makefile
+
+ - Added "-Wl,-Bsymbolic" to Linux LDFLAGS to prevent dynamic linker 
+   symbol collisions with libc and libm
+
+
+g_cmds.c
+
+ - Prevented SetSensitivities() and weapon zoom commands from overwriting 
+   the client's cl_gun cvar
+
+
+g_func_decs.h & g_func_list.h
+
+ - Renamed clone() function pointer reference to target_clone() to avoid 
+   colliding with libc clone(2) while keeping the "clone" savegame key
+
+
+g_local.h, g_main.c, g_save.c, & g_spawn.c
+
+ - Replaced deprecated gl_clear and lazarus_gl_clear cvars with r_clear 
+   and lazarus_r_clear
+
+ - Prevented InitGame() in g_save.c from overwriting the client's cl_gun 
+   cvar
+
+ - Seeded srand() in InitGame() in g_save.c and fell back to a random
+   baseq2 music track (2-11) in SP_worldspawn() in g_spawn.c when a map's
+   worldspawn lacks a valid track (> 1)
+
+
+g_model.c
+
+ - Always copy bleft and tright bounding vectors on solid model_spawn 
+   entities
+
+
+g_monster.c
+
+ - Added NULL check for activator in monster_use() to prevent crashes 
+   when blocked doors trigger monsters
+
+
+g_target.c
+
+ - Renamed clone() to target_clone() to avoid dynamic linker collision 
+   with libc clone(2)
+
+ - Prevented use_target_changelevel() from overwriting cl_gun on NO_GUN 
+   level transitions
+
+ - Bounded inventory clearing loop to game.num_items instead of MAX_ITEMS
+
+ - Closed active cutscene cameras and chasecams cleanly before intermission
+
+ - Verified target entity is inuse and a valid monster in use_target_anger()
+
+ - Guarded use_target_CD() so target_cd entities only set CS_CDTRACK when
+   sounds > 1, preventing "OGG_PlayTrack: 0 out of range." errors
+
+
+g_tracktrain.c
+
+ - Fixed operator precedence bug when checking 
+   g_edicts[self->style].inuse in find_tracktrain()
+
+
+g_trigger.c
+
+ - Replaced unsafe strcat() on a string literal with bounded snprintf() 
+   in trans_ent_filename()
+
+
+m_actor.c
+
+ - Increased path buffer sizes and replaced unsafe sprintf() calls with 
+   bounded snprintf() in actor_files()
+
+
+m_infantry.c
+
+ - Guarded inf_roll_z array indexing against out-of-bounds reads in 
+   infantry_start_roll() and infantry_roll()
+
+
+p_client.c & p_hud.c
+
+ -  Bounded inventory loops to game.num_items instead of MAX_ITEMS
+
+
+p_text.c
+
+ - Increased path buffer sizes and replaced unsafe sprintf() calls with 
+   bounded snprintf() in Do_Text_Display()
+
+###############################################################################
+Original Changelog.txt
+Alan "Alkaline" Cofer YQ2 port (Releases 1-2, imported 2017-10-31)
+###############################################################################
+
+Credits:
+Thanks goes to (alphabetically) David Hyde, Knightmare, Musashi, and Yamagi for their respective work on keeping Q2 both alive and also playable on modern architectures.
+
+
+Known Bugs:
+- The game will crash if a door tries to close on any monster either living or dead.  Be sure to gib any monsters that die in a doorway.
+- After the cutscene, gun and crosshair visibility are not automatically restored.  To restore the Q2 defaults, you can set "cl_gun 2" and "crosshair 1" in the console.
+
+
+Release 2 Notes:
+- Saving now works on all maps!  The "target_effect" entity has been disabled because it was causing the game to crash when loading save files in maps that use it.  SPOILER: In SMD3 the hallway with the Brains near the start of the map consequently has an invisible trap now.  Be sure to locate the switch to disable the "invisible steam" before passing down the hallway.
+
+Release 2 Change Log:
+g_func_decs.h
+Missing function declaration added
+
+g_target.c
+Disabled the SP_target_effect entity and all related functions
+
+
+Release 1 Notes:
+- No attempt has been made to clean up the original Lazarus_SMD code beyond simply getting it compiling with GCC and as operational in-game as I could.
+- Music and footstep noises are unavailable on non-Windows platforms due to FMOD being Windows-only.
+- Fog is disabled on all platforms.  Re-enabling it on Windows would require removing all code related to the 3dfxgl implementation of GLide (which neither GCC or YamagiQ2 supports).
+- On Windows the old Lazarus save-file system is used w/o Knightmare's enhancements.  This is because the list of game functions is slightly different when compiled on Windows, owing to the differences in Sound listed above.
+
+Release 1 Change Log:
+g_cmds.c
+Change _MAX_PATH to MAX_OSPATH
+Added Q_strlwr() definition to replace non-standard strlwr() reference
+Change stricmp() references to Q_stricmp()
+Added Knightmare's SetLazarusCrosshair() definition
+
+g_crane.c
+Change stricmp() references to Q_stricmp()
+
+g_fog.c
+Uncomment "#define DISABLE_FOG"
+
+g_func_decs.h & g_func_list.h
+Files added to support Knightmare's changes to g_save.c
+
+g_items.c
+*_armor_index variable declarations now match g_local.h
+Per Knightmare: Removed "static" modifier from declarations for drop_temp_touch() and drop_make_touchable()
+
+g_local.h
+Added max/min macros
+Added "#define DISABLE_FMOD" if not compiled on Windows
+
+g_misc.c
+Don't patch models; comment out Windows-specific direct.h
+Make sure self->activator->classname isn't NULL before using it in func_clock_screen_think()
+Per Knightmare: Removed "static" modifier from declarations for func_clock_reset(), func_clock_format_countdown(), and light_use()
+
+g_mmove_decs.h & g_mmove_list.h
+Files added to support Knightmare's changes to g_save.c
+
+g_monster.c
+Comment out Windows-specific direct.h
+
+g_patchplayermodels.c
+Don't patch models; comment out Windows-specific direct.h
+
+g_target.c
+Change stricmp() references to Q_stricmp()
+
+g_trigger.c
+Change stricmp() references to Q_stricmp()
+Added Yamagi's code for locating the YamagiQ2 save directory to trans_ent_filename()
+
+g_save.c
+Replaced original g_save.c file with Knightmare's version
+Moved Knightmare's "#define"s related to saving from q_shared.h to g_save.c
+Add "#ifndef DISABLE_FMOD" block around call to FMOD's ReadTextureSurfaceAssignments()
+Re-order text displayed when InitGame() is called to match YamagiQ2's expected formatting
+
+g_sound.c
+Added Knightmare's "#ifdef DISABLE_FMOD" code-block
+
+g_spawn.c
+Change _MAX_PATH to MAX_OSPATH
+Add "#ifndef DISABLE_FMOD" block around use of FMOD footsteps boolean
+
+g_trigger.c
+Change _MAX_PATH to MAX_OSPATH
+
+g_weapon.c
+Per Knightmare: Removed "static" modifier from declarations for check_dodge(), check_dodge_inf_mg(), fire_lead(), Grenade_Add_To_Chain(), Grenade_Remove_From_Chain(), Grenade_Explode(), Grenade_Touch(), rocket_explode(), and rocket_die()
+
+p_client.c
+Change stricmp() references to Q_stricmp()
+Per Knightmare: Removed "static" modifier from declarations for SP_FixCoopSpots() and SP_CreateCoopSpots()
+
+m_actor.c
+Change stricmp() references to Q_stricmp()
+
+p_client.c
+Added Knightmare's calls to SetLazarusCrosshair()
+
+p_text.c
+Explicitly cast temp_buffer variable as char before math operations
+Change stricmp() references to Q_stricmp()
+Use "/" instead of "\\" when delineating folder names
+
+p_view.c
+Add "#ifndef DISABLE_FMOD" block around use of FMOD footsteps boolean
+Change stricmp() references to Q_stricmp()
+
+q_shared.c
+Added "#define GCC_COMP" to disable operations unsupported by GCC
+
+###############################################################################
+Original src/code_changelog.txt
+Lazarus 2.105 to SMD by Musashi (imported 2017-10-31)
+###############################################################################
+
+Here's a list of changes I've made to the Lazarus code base...
+ -- Musashi
+
+
+- Tank commanders fall apart when they die (tank_commander_body generated).
+- New monster type: [monster_sentrybot].
+- Infantry guards can fire hyperblasters (spawnflag: SPECIAL).
+- Infantry guards can dodge by rolling left/right.
+- Infantry guards have a fountain of blood when they lose their head (death anim).
+- Light Soldiers can fire super-blaster bolts (spawnflag: SPECIAL).
+- Flyers can fire super-blaster bolts (spawnflag: SPECIAL).
+- Technicians can fire super-blaster bolts (spawnflag: SPECIAL).
+- Technicians can dodge by quickly moving sideways.
+- Icari can fire rockets (spawnflag: SPECIAL).
+- Icari alternate shots between their shoulder mounts.
+- Icari can dodge by quickly moving sideways.
+- Brains can fire plasma bolts (spawnflag: SPECIAL).
+- Brains can use Parasite-like attacks; hooked players are reeled in for gutting!
+- Beserkers don't pause before swinging if skill > EASY.
+- Tanks fire rockets sooner after activating their launcher.
+- Tanks follow their target when spraying their MG.
+- Tank Commanders break apart upon death (rather than gibbing), and spawn the head/key model.
+- Chicks can dodge using high backflips.
+- Increased damage for Beserkers (club and swing attacks).
+- Increased damage to 2 for Flyers.
+- Increased damage to 3 for Floaters.
+- Increased damage to 4 for Icari and Medics.
+- Monsters learn to not bother ducking if it hasn't stopped them getting hurt.
+- Monsters' ducking time depends on ETA of projectile.
+- Monsters don't duck if they'd be vulnerable for too long.
+- Monsters don't duck if they're currently firing (or about to fire) a weapon.
+- Monsters preferentially use homing rockets (if flagged) compared to other ranged weapons.
+- Monsters lead their target when firing (accuracy is dependent upon skill level and target velocity).
+- Probability of monsters reattacking is proportional to skill level.
+- Increase default 'gib_health' for lighter monsters.
+- Add 'nohint' spawnflag (64) for monsters.
+- Reduce default 'flies' probability on [monster_*] entities.
+- Add 'powerscreen' field to [monster_*] entities.
+- No pain anims below a certain amount of damage (eg. <= 6); depends on the 
+  specific monster.
+- Fixed incorrect CG muzzle flash on Supertank.
+- Chicks and Infantry guards use their special dodges against rockets, if at the right range for it.
+- Infantry guards use their roll-dodges against non-distant MG fire.
+
+- Increased falling damage.
+- Automatically turn off crosshair and HUD info when using a [target_monitor].
+- Health does not decrease after picking up the MH.
+- Extended soundlist & user-specified WAV files for [trigger_single], [_multiple] and [_relay].
+- Light and heavy start/mid/end sounds played internally by [func_plat]s.
+- Light and heavy start/mid/end sounds played internally by [func_door_*]s.
+- Start/mid/end sounds played internally by [func_train]s.
+- Brush content flag that allows bullets/bolts but stops rockets/grenades (for grills).
+- Blaster and plasma bolts bounce off [func_force_wall] surfaces.
+- Add 'killtarget' key to items/keys/etc.
+- New [trigger_medibot] entity.
+- New [key_hipower_cube] entity.
+- New [target_holo] entity.
+- New [item_hackedpass] entity.
+- New [target_bubbles] entity.
+- New [func_air] entity.
+- New [trigger_command] entity.
+- New [func_clock_screen] entity.
+- New [target_viewshake] entity.
+- [trigger_relay_toggle] to toggle between two delay/message/target key values.
+- [func_button] to toggle between two delay/message/target key values.
+- [trigger_multiple] to toggle between two delay/message/target key values.
+- [func_door*] entities shouldn't damage player when dmg = 0.
+- Allow [model_turrets] to be remotely fired (just like [turret_breaches] can be).
+- Fix [trigger_key] so 'key_message' is displayed if set.
+- Stop [key_pass] rotating when dropped by a monster.
+- Only fire an [item_*]'s targets if it is actually picked up (not just touched).
+- Spawnflag added for [func_force_wall]s to reflect energy bolts. 
+- Ability for entities spawned by [target_fountain]s to be animated.
+- Ability for turrets to be double-barrelled (alternate and simultaneous fire modes).
+- Teleporter destinations can be flagged to have no model.
+- [key_commanders_head] is indestructable to crushing damage (non-crusher doors).
+- Spawnflag added for [func_force_wall]s to play "bzzz" sound when hit.
+- Fixed crashes with target_monitor (resulting from self->enemy being NULL).
+- Added spawngflag 32 to misc_teleporter (can have (no) effects OR (no) model).
+- Fixed bug where middle sounds of doors weren't played (requires info_notnull in map).
+
+###############################################################################
+Original src/lazarus_readme.txt
+2001-09-22 (Lazarus 2.1)
+###############################################################################
+
+Lazarus source code
+Version 2.1
+09/22/01
+
+I had wanted to spend more time commenting the code and cleaning a few things up, and 
+still plan to do so. But there have been a couple of requests for the source so... here
+it is in all its ugliness.
+
+The code compiles fine with MSVC 6.0, and should also work with no problems with MSVC 5.0.
+I make no guarantees of success with any other compiler. If you insist on lcc, hey that's
+your problem, bub :-)
+
+Use to your heart's content any way you see fit, subject to id's original license agreement.
+
+If you use this to make money, it won't be me you need to worry about but somebody with
+just a bit more clout. If you *do* use any of this in a publicly-released mod, I'd 
+appreciate a link to the Lazarus site, currently http://planetquake.com/lazarus.
+
+David Hyde
+rascal@vicksburg.com
+
+

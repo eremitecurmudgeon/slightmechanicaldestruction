@@ -1622,7 +1622,7 @@ void SetSensitivities(edict_t *ent,qboolean reset)
 		m_yaw->value                = lazarus_yaw->value;
 		joy_pitchsensitivity->value = lazarus_joyp->value;
 		joy_yawsensitivity->value   = lazarus_joyy->value;
-		// Changed by JU - Prevent server DLL from overwriting client cl_gun cvar
+		// Changed by EC - Prevent server DLL from overwriting client cl_gun cvar
 		if(crosshair->value != lazarus_crosshair->value) {
 			sprintf(string,"crosshair %0d\n",(int)(lazarus_crosshair->value));
 			stuffcmd(ent,string);
@@ -1640,7 +1640,7 @@ void SetSensitivities(edict_t *ent,qboolean reset)
 		}
 		if(ent->client->ps.fov >= ent->client->original_fov) {
 			ratio = 1.;
-			// Changed by JU - Prevent server DLL from overwriting client cl_gun cvar
+			// Changed by EC - Prevent server DLL from overwriting client cl_gun cvar
 			if(crosshair->value != lazarus_crosshair->value) {
 				sprintf(string,"crosshair %0d\n",(int)(lazarus_crosshair->value));
 				stuffcmd(ent,string);
@@ -1962,7 +1962,7 @@ void ClientCommand (edict_t *ent)
 	else if (!Q_stricmp(cmd, "zoomin")) {
 		if(!deathmatch->value && !coop->value && !ent->client->chasetoggle) {
 			if(ent->client->ps.fov > 5) {
-				// Changed by JU - Prevent zoom from overwriting client cl_gun cvar
+				// Changed by EC - Prevent zoom from overwriting client cl_gun cvar
 				ent->client->frame_zoomrate = zoomrate->value * ent->client->secs_per_frame;
 				ent->client->zooming = 1;
 				ent->client->zoomed = true;
@@ -1972,7 +1972,7 @@ void ClientCommand (edict_t *ent)
 	else if (!Q_stricmp(cmd, "zoomout")) {
 		if(!deathmatch->value && !coop->value && !ent->client->chasetoggle) {
 			if(ent->client->ps.fov < ent->client->original_fov) {
-				// Changed by JU - Prevent zoom from overwriting client cl_gun cvar
+				// Changed by EC - Prevent zoom from overwriting client cl_gun cvar
 				ent->client->frame_zoomrate = zoomrate->value * ent->client->secs_per_frame;
 				ent->client->zooming = -1;
 				ent->client->zoomed = true;
@@ -1991,7 +1991,7 @@ void ClientCommand (edict_t *ent)
 			} else {
 				ent->client->ps.fov = zoomsnap->value;
 				ent->client->pers.hand = 2;
-				// Changed by JU - Prevent zoom from overwriting client cl_gun cvar
+				// Changed by EC - Prevent zoom from overwriting client cl_gun cvar
 				ent->client->zooming = 0;
 				ent->client->zoomed = true;
 				SetSensitivities(ent,false);
@@ -2013,7 +2013,7 @@ void ClientCommand (edict_t *ent)
 			if(!ent->client->zoomed && !ent->client->zooming) {
 				ent->client->ps.fov = zoomsnap->value;
 				ent->client->pers.hand = 2;
-				// Changed by JU - Prevent zoom from overwriting client cl_gun cvar
+				// Changed by EC - Prevent zoom from overwriting client cl_gun cvar
 				ent->client->zooming = 0;
 				ent->client->zoomed = true;
 				SetSensitivities(ent,false);

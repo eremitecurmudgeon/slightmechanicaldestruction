@@ -146,7 +146,7 @@ void SP_model_spawn (edict_t *ent)
 	// Change framenumbers to last frame to play
 	ent->framenumbers += ent->startframe;
 
-	// Changed by JU - Always copy bleft/tright bounds for solid model_spawn entities
+	// Changed by EC - Always copy bleft/tright bounds for solid model_spawn entities
 	VectorCopy (ent->bleft, ent->mins);
 	VectorCopy (ent->tright, ent->maxs);
 

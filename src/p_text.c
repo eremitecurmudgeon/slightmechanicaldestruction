@@ -228,7 +228,7 @@ void Do_Text_Display(edict_t *activator, int flags, char *message)
 	if(flags & 1)
 	{
 		cvar_t			*basedir, *gamedir;
-		// Changed by JU - Increase path buffers and use bounded snprintf in Do_Text_Display
+		// Changed by EC - Increase path buffers and use bounded snprintf in Do_Text_Display
 		char			filename[512];
 		char			pakfile[1024];
 		char			textname[128];

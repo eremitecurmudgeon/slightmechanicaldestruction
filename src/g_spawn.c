@@ -1184,7 +1184,7 @@ void SP_worldspawn (edict_t *ent)
 	gi.configstring (CS_SKYAXIS, va("%f %f %f",
 		st.skyaxis[0], st.skyaxis[1], st.skyaxis[2]) );
 
-	// Changed by JU - fall back to a random baseq2 music track (2-11) if unset
+	// Changed by EC - fall back to a random baseq2 music track (2-11) if unset
 	if (ent->sounds > 1)
 		gi.configstring (CS_CDTRACK, va("%i", ent->sounds) );
 	else
@@ -1304,7 +1304,7 @@ void SP_worldspawn (edict_t *ent)
 	// value for obscuring HOM with fog... "good" is driver-dependent
 	if(ent->fogclip)
 	{
-		// Changed by JU - Replace deprecated gl_clear with r_clear
+		// Changed by EC - Replace deprecated gl_clear with r_clear
 		if(gl_driver && !Q_stricmp(gl_driver->string,"3dfxgl"))
 			gi.cvar_forceset("r_clear", "0");
 		else

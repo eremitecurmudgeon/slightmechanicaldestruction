@@ -1795,7 +1795,7 @@ void trans_ent_filename (char *filename)
 {
 	char *cfgdir;
 	char *savedirfilename = "save/trans.ent";
-	// Changed by JU - Replace unsafe strcat on string literal with bounded snprintf
+	// Changed by EC - Replace unsafe strcat on string literal with bounded snprintf
 	char gamedirname[MAX_QPATH] = "";
 	cvar_t	*gamedircvar = gi.cvar("gamedir", "", 0);
 	if(gamedircvar->string[0])

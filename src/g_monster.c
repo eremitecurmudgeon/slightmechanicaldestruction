@@ -531,7 +531,7 @@ void monster_use (edict_t *self, edict_t *other, edict_t *activator)
                 return;
         if (self->health <= 0)
                 return;
-        // Changed by JU - Guard against NULL activator in monster_use
+        // Changed by EC - Guard against NULL activator in monster_use
         if (!activator)
                 return;
         if (activator->flags & FL_NOTARGET)

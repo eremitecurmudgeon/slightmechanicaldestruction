@@ -896,7 +896,7 @@ extern void SP_target_skill ( edict_t * self ) ;
 extern void use_target_skill ( edict_t * self , edict_t * other , edict_t * activator ) ;
 extern void SP_target_clone ( edict_t * self ) ;
 extern void target_clone_starton ( edict_t * self ) ;
-// Changed by JU - Rename clone() to target_clone() to avoid libc clone(2) collision
+// Changed by EC - Rename clone() to target_clone() to avoid libc clone(2) collision
 extern void target_clone ( edict_t * self , edict_t * other , edict_t * activator ) ;
 extern void SP_target_fade ( edict_t * self ) ;
 extern void use_target_fade ( edict_t * self , edict_t * other , edict_t * activator ) ;

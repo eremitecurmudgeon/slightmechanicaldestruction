@@ -273,7 +273,7 @@ void ReadTextureSurfaceAssignments();
 #endif
 void InitGame (void)
 {
-	// Changed by JU - seed RNG for random fallback music track selection
+	// Changed by EC - seed RNG for random fallback music track selection
 	srand ((unsigned int)time(NULL));
 	gi.dprintf("==== InitGame ====\n");
 
@@ -374,7 +374,7 @@ void InitGame (void)
 	rotate_distance = gi.cvar("rotate_distance", "1", CVAR_SERVERINFO);
 
 	// GL stuff
-	// Changed by JU - Replace deprecated gl_clear with r_clear
+	// Changed by EC - Replace deprecated gl_clear with r_clear
 	r_clear = gi.cvar("r_clear", "0", 0);
 
 	// Lazarus saved cvars that we may or may not manipulate, but need to
@@ -398,7 +398,7 @@ void InitGame (void)
 			gi.cvar_forceset("cd_loopcount",         va("%d",(int)(lazarus_cd_loop->value)));
 			gi.cvar_forceset("m_pitch",              va("%f",lazarus_pitch->value));
 			gi.cvar_forceset("m_yaw",                va("%f",lazarus_yaw->value));
-			// Changed by JU - Prevent server DLL from overwriting client cl_gun cvar
+			// Changed by EC - Prevent server DLL from overwriting client cl_gun cvar
 			gi.cvar_forceset("crosshair",            va("%d",(int)(lazarus_crosshair->value)));
 		} else {
 			gi.cvar_forceset("lazarus_cd_loop",        va("%d",(int)(cd_loopcount->value)));

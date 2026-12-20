@@ -2,7 +2,7 @@
 # Makefile for the "Slight Mechanical Destruction       #
 # by Musashi" (SMD) game module for Quake II            #
 # Ported from the original SMD source code for Windows  #
-# by Alkaline - See included Changelog for details      #
+# by Alkaline - See included CHANGELOG for details      #
 #                                                       #
 # Just type "make" to compile the                       #
 # SMD Game library (game.so / game.dylib / game.dll)    #
@@ -98,7 +98,7 @@ endif
 ifeq ($(OSTYPE), Darwin)
 LDFLAGS := -shared -arch $(YQ2_ARCH)
 else
-# Changed by JU - Prevent dynamic linker collisions with libc or libm
+# Changed by EC - Prevent dynamic linker collisions with libc or libm
 LDFLAGS := -shared -Wl,-Bsymbolic
 endif
 

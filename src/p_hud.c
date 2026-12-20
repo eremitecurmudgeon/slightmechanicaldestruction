@@ -87,7 +87,7 @@ void BeginIntermission (edict_t *targ)
 				if (!client->inuse)
 					continue;
 				// strip players of all keys between units
-				// Changed by JU - Bound inventory loop to game.num_items instead of MAX_ITEMS
+				// Changed by EC - Bound inventory loop to game.num_items instead of MAX_ITEMS
 				for (n = 0; n < game.num_items; n++)
 				{
 					if (itemlist[n].flags & IT_KEY)

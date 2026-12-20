@@ -1786,7 +1786,7 @@ typedef struct
 
 void actor_files ()
 {
-	// Changed by JU - Prevent path buffer overflows in actor_files
+	// Changed by EC - Prevent path buffer overflows in actor_files
 	char			path[256];
 	char			filename[256];
 	char			fullpath[1024];

@@ -1958,7 +1958,7 @@ void find_tracktrain (edict_t *self)
 	VectorScale(forward,train->moveinfo.next_speed,train->velocity);
 	// Force a wait before taking player input
 	train->moveinfo.wait = 1;
-	// Changed by JU - Fix operator precedence bug on g_edicts[self->style].inuse
+	// Changed by EC - Fix operator precedence bug on g_edicts[self->style].inuse
 	if (self->style && (self->style <= game.maxclients) && g_edicts[self->style].inuse)
 	{
 		train->owner = &g_edicts[self->style];

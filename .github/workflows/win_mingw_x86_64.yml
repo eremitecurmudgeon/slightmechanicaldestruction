@@ -1,0 +1,30 @@
+name: Testbuild for Windows (x86_64) with MinGW
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build:
+    name: MinGW-w64 (x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install MinGW-w64 toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            make gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+
+      - name: Build release/game.dll
+        run: |
+          make clean || true
+          make OSTYPE=Windows CC=x86_64-w64-mingw32-gcc \
+            LDFLAGS="-shared -static-libgcc"
+          test -f release/game.dll
+          x86_64-w64-mingw32-objdump -p release/game.dll \
+            | grep -A 6 "Export Address Table"

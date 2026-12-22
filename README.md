@@ -3,6 +3,7 @@
 [![Testbuild for Windows (x86) with MinGW](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/win_mingw_x86.yml/badge.svg)](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/win_mingw_x86.yml)
 [![Testbuild for Windows (x86_64) with MinGW](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/win_mingw_x86_64.yml/badge.svg)](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/win_mingw_x86_64.yml)
 [![macOS Build](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/macos-build.yml/badge.svg)](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/macos-build.yml)
+[![CodeQL](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/codeql.yml/badge.svg)](https://github.com/eremitecurmudgeon/slightmechanicaldestruction/actions/workflows/codeql.yml)
 
 # Slight Mechanical Destruction (Yamagi Quake II Fork)
 

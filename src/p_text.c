@@ -256,7 +256,7 @@ void Do_Text_Display(edict_t *activator, int flags, char *message)
 			if (NULL != (f = fopen(pakfile, "rb")))
 			{
 				num=fread(&pakheader,1,sizeof(pak_header_t),f);
-				if(num >= sizeof(pak_header_t))
+				if (num >= 0 && (size_t)num >= sizeof(pak_header_t))
 				{
 					if( pakheader.id[0] == 'P' &&
 						pakheader.id[1] == 'A' &&

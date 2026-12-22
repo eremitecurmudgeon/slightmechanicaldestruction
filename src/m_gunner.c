@@ -628,7 +628,7 @@ void GunnerGrenade (edict_t *self)
 		VectorMA(target, time, self->enemy->velocity, target);
 	}
 
-	AimGrenade (self, start, target, GRENADE_VELOCITY, aim);
+	AimGrenade (self, start, target, (int)GRENADE_VELOCITY, aim);
 	// Lazarus - take into account (sort of) feature of adding shooter's velocity to
 	// grenade velocity
 	monster_speed = VectorLength(self->velocity);
@@ -644,7 +644,7 @@ void GunnerGrenade (edict_t *self)
 		VectorNormalize(aim);
 	}
 
-	monster_fire_grenade (self, start, aim, 50, GRENADE_VELOCITY, flash_number);
+	monster_fire_grenade (self, start, aim, 50, (int)GRENADE_VELOCITY, flash_number);
 }
 
 mframe_t gunner_frames_attack_chain [] =

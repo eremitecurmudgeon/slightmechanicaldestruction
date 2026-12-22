@@ -8,10 +8,26 @@ Slight Mechanical Destruction ---------------------------------------------
  the list of people who have touched some piece of this is enormous. Since
  I can't list everyone, I only wish to thank them all.
 
- Eremite Curmudgeon eremitecurmudgeon@gmail.com
+ Eremite Curmudgeon 2026
 
 
 Changes and Updates -------------------------------------------------------
+
+* Fixed logical-instead-of-bitwise flag checks on ent->flags and FL_SWIM
+  in SV_Physics_Step() (src/g_phys.c).
+
+* Fixed operator precedence on !self->spawnflags & ATTRACTOR_ON and
+  logical OR instead of bitwise OR on ATTRACTOR_PLAYER | ATTRACTOR_MONSTER
+  in src/g_target.c.
+
+* Added explicit (int) casts on GRENADE_VELOCITY in src/m_actor_weap.c
+  and src/m_gunner.c (AimGrenade() and monster_fire_grenade()), where the
+  Lazarus/SMD codebase defined grenade speed as the 10-decimal floating
+  point constant 632.4555320337 (sqrt(600^2 + 200^2)) for a simulated
+  game throw before truncating it to int speed 632.
+
+* Fixed signed/unsigned comparisons in Do_Text_Display() (src/p_text.c)
+  and Info_SetValueForKey() (src/q_shared.c).
 
 * Fixed file handle bugs in src/majbitch.c (removed fclose() on NULL,
   closed handle on fseek() failure, and matched %ld format specifiers).
@@ -43,42 +59,39 @@ Changes and Updates -------------------------------------------------------
   calls with Com_sprintf() in src/g_spawn.c, src/g_target.c,
   src/g_trigger.c, and src/m_actor.c.
 
-• Fixed void return mismatch in PMenu_Open() (src/p_menu.c) and guarded
+* Fixed void return mismatch in PMenu_Open() (src/p_menu.c) and guarded
   fread() length bounds with explicit returns and size_t casts in
   ReadField() (src/g_save.c).
 
-• Added .github/workflows/codeql.yml for C/C++ CodeQL analysis on master
+* Added .github/workflows/codeql.yml for C/C++ CodeQL analysis on master
   using build-mode: autobuild and ignoring uncompiled src/removed/** files.
-
-
-Changes and Updates -------------------------------------------------------
 
 * Resolved Windows MinGW-w64 cross-compilation errors and warnings across
   both x86_64 and i686 targets so release/game.dll builds with zero
   compiler warnings.
 
-* Fixed the known door-closing crash when a monster (living or dead) 
+* Fixed the known door-closing crash when a monster (living or dead)
   is blocking a doorway.
 
-* Fixed weapon viewmodel visibility ("cl_gun") so the gun is no longer 
-  permanently hidden after cutscenes, zoom states, or NO_GUN map 
+* Fixed weapon viewmodel visibility ("cl_gun") so the gun is no longer
+  permanently hidden after cutscenes, zoom states, or NO_GUN map
   transitions.
 
-* Fixed a crash in SMD1 when activating the DNA scanner / laser gate 
-  button for the equipment cache (caused by a Linux dynamic linker 
-  symbol collision between the mod's clone() function and libc's clone() 
+* Fixed a crash in SMD1 when activating the DNA scanner / laser gate
+  button for the equipment cache (caused by a Linux dynamic linker
+  symbol collision between the mod's clone() function and libc's clone()
   syscall).
 
-* Fixed multiple 64-bit Linux memory corruption, out-of-bounds array, 
-  and NULL-pointer dereference crashes across map transitions, text 
+* Fixed multiple 64-bit Linux memory corruption, out-of-bounds array,
+  and NULL-pointer dereference crashes across map transitions, text
   displays, and enemy behaviors.
 
-* Replaced deprecated gl_clear cvar references with r_clear to 
+* Replaced deprecated gl_clear cvar references with r_clear to
   eliminate console errors on modern engines.
 
-* Seed RNG in InitGame() and fall back to a random baseq2 music track (2-11)
-  when worldspawn or target_cd lacks a valid track (> 1), preventing
-  "OGG_PlayTrack: 0 out of range." errors in qconsole.log
+* Seeded RNG in InitGame() and fell back to a random baseq2 music track
+  (2-11) when worldspawn or target_cd lacks a valid track (> 1),
+  preventing "OGG_PlayTrack: 0 out of range." errors in qconsole.log.
 
 * Increased path buffer sizes (filename[512], pakfile[1024]) and replaced
   unsafe strcpy/strcat/sprintf calls with bounded snprintf() in
@@ -120,28 +133,28 @@ q_shared.c & q_shared.h
 
 Makefile
 
- - Added "-Wl,-Bsymbolic" to Linux LDFLAGS to prevent dynamic linker 
+ - Added "-Wl,-Bsymbolic" to Linux LDFLAGS to prevent dynamic linker
    symbol collisions with libc and libm
 
 
 g_cmds.c
 
- - Prevented SetSensitivities() and weapon zoom commands from overwriting 
+ - Prevented SetSensitivities() and weapon zoom commands from overwriting
    the client's cl_gun cvar
 
 
 g_func_decs.h & g_func_list.h
 
- - Renamed clone() function pointer reference to target_clone() to avoid 
+ - Renamed clone() function pointer reference to target_clone() to avoid
    colliding with libc clone(2) while keeping the "clone" savegame key
 
 
 g_local.h, g_main.c, g_save.c, & g_spawn.c
 
- - Replaced deprecated gl_clear and lazarus_gl_clear cvars with r_clear 
+ - Replaced deprecated gl_clear and lazarus_gl_clear cvars with r_clear
    and lazarus_r_clear
 
- - Prevented InitGame() in g_save.c from overwriting the client's cl_gun 
+ - Prevented InitGame() in g_save.c from overwriting the client's cl_gun
    cvar
 
  - Seeded srand() in InitGame() in g_save.c and fell back to a random
@@ -151,22 +164,22 @@ g_local.h, g_main.c, g_save.c, & g_spawn.c
 
 g_model.c
 
- - Always copy bleft and tright bounding vectors on solid model_spawn 
+ - Always copy bleft and tright bounding vectors on solid model_spawn
    entities
 
 
 g_monster.c
 
- - Added NULL check for activator in monster_use() to prevent crashes 
+ - Added NULL check for activator in monster_use() to prevent crashes
    when blocked doors trigger monsters
 
 
 g_target.c
 
- - Renamed clone() to target_clone() to avoid dynamic linker collision 
+ - Renamed clone() to target_clone() to avoid dynamic linker collision
    with libc clone(2)
 
- - Prevented use_target_changelevel() from overwriting cl_gun on NO_GUN 
+ - Prevented use_target_changelevel() from overwriting cl_gun on NO_GUN
    level transitions
 
  - Bounded inventory clearing loop to game.num_items instead of MAX_ITEMS
@@ -181,36 +194,36 @@ g_target.c
 
 g_tracktrain.c
 
- - Fixed operator precedence bug when checking 
+ - Fixed operator precedence bug when checking
    g_edicts[self->style].inuse in find_tracktrain()
 
 
 g_trigger.c
 
- - Replaced unsafe strcat() on a string literal with bounded snprintf() 
+ - Replaced unsafe strcat() on a string literal with bounded snprintf()
    in trans_ent_filename()
 
 
 m_actor.c
 
- - Increased path buffer sizes and replaced unsafe sprintf() calls with 
+ - Increased path buffer sizes and replaced unsafe sprintf() calls with
    bounded snprintf() in actor_files()
 
 
 m_infantry.c
 
- - Guarded inf_roll_z array indexing against out-of-bounds reads in 
+ - Guarded inf_roll_z array indexing against out-of-bounds reads in
    infantry_start_roll() and infantry_roll()
 
 
 p_client.c & p_hud.c
 
- -  Bounded inventory loops to game.num_items instead of MAX_ITEMS
+ - Bounded inventory loops to game.num_items instead of MAX_ITEMS
 
 
 p_text.c
 
- - Increased path buffer sizes and replaced unsafe sprintf() calls with 
+ - Increased path buffer sizes and replaced unsafe sprintf() calls with
    bounded snprintf() in Do_Text_Display()
 
 ###############################################################################

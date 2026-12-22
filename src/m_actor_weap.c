@@ -536,7 +536,7 @@ void actorGrenadeLauncher (edict_t *self)
 		VectorMA(aim,delta,v1,aim);
 		VectorNormalize(aim);
 	}
-	fire_grenade (self, start, aim, 50, GRENADE_VELOCITY, 2.5, 90);
+	fire_grenade (self, start, aim, 50, (int)GRENADE_VELOCITY, 2.5, 90);
 
 	gi.positioned_sound(start,self,CHAN_WEAPON,gi.soundindex("weapons/grenlf1a.wav"),1,ATTN_NORM,0);
 

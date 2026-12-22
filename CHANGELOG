@@ -1,18 +1,4 @@
-###############################################################################
-# 2026-12-20 - Eremite Curmudgeon
-###############################################################################
-
-- Split .github/workflows/linux-build.yml into linux_x86_64.yml and
-  linux_aarch64.yml, and windows-mingw.yml into win_mingw_x86.yml and
-  win_mingw_x86_64.yml alongside macos-build.yml.
-- Update README.md with status badges for all five workflows.
-
-Eremite Curmudgeon 2026-12-20
-
-
-
 Slight Mechanical Destruction ---------------------------------------------
-
 
  Much hard work by many people preceded my minor tinkering. They are owed
  credit for their work on, and contributions to, the Yamagi YQuake2 engine,
@@ -22,10 +8,50 @@ Slight Mechanical Destruction ---------------------------------------------
  the list of people who have touched some piece of this is enormous. Since
  I can't list everyone, I only wish to thank them all.
 
+ Eremite Curmudgeon eremitecurmudgeon@gmail.com
 
 
 Changes and Updates -------------------------------------------------------
 
+* Fixed file handle bugs in src/majbitch.c (removed fclose() on NULL,
+  closed handle on fseek() failure, and matched %ld format specifiers).
+
+* Fixed bounds check ordering and entity inuse logic in src/g_spawn.c,
+  guarded qsort() when count is at most 1 in src/g_cmds.c, capped
+  sscanf() string width to %15s in src/g_sound.c, and removed a dead
+  comparison in src/g_camera.c.
+
+* Replaced type-punned bit masking in Q_fabs() (src/q_shared.c) with the
+  portable comparison path and aligned the LerpAngle() prototype in
+  src/q_shared.h with its definition.
+
+* Initialized local variables across src/g_combat.c, src/g_crane.c,
+  src/g_newai.c, src/g_target.c, src/g_tracktrain.c, src/g_turret.c,
+  src/g_weapon.c, src/m_actor_weap.c, src/m_move.c, and src/p_client.c.
+
+* Added NULL allocation/pointer guards and explicit returns after
+  non-returning gi.error() calls across src/g_camera.c, src/g_cmds.c,
+  src/g_items.c, src/g_save.c, src/g_target.c, src/m_actor.c,
+  src/p_client.c, and src/p_menu.c.
+
+* Fixed float/int absolute-value calls across src/g_pendulum.c,
+  src/g_target.c, src/g_tracktrain.c, src/m_move.c, and src/p_client.c,
+  and added missing break on CONTENTS_CURRENT_UP in src/g_phys.c.
+
+* Guarded fopen() in src/g_cmds.c, fixed signed/unsigned comparisons in
+  src/g_save.c and src/m_actor.c, and replaced bounded strncpy()/snprintf()
+  calls with Com_sprintf() in src/g_spawn.c, src/g_target.c,
+  src/g_trigger.c, and src/m_actor.c.
+
+• Fixed void return mismatch in PMenu_Open() (src/p_menu.c) and guarded
+  fread() length bounds with explicit returns and size_t casts in
+  ReadField() (src/g_save.c).
+
+• Added .github/workflows/codeql.yml for C/C++ CodeQL analysis on master
+  using build-mode: autobuild and ignoring uncompiled src/removed/** files.
+
+
+Changes and Updates -------------------------------------------------------
 
 * Resolved Windows MinGW-w64 cross-compilation errors and warnings across
   both x86_64 and i686 targets so release/game.dll builds with zero

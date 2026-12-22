@@ -592,7 +592,10 @@ void WriteField1 (FILE *f, field_t *field, byte *base)
 		{
 			func = GetFunctionByAddress (*(byte **)p);
 			if (!func)
+			{
 				gi.error ("WriteField1: function not in list, can't save game");
+				return;
+			}
 			len = strlen(func->funcStr)+1;
 		}
 		*(int *)p = len;
@@ -606,7 +609,10 @@ void WriteField1 (FILE *f, field_t *field, byte *base)
 		{
 			mmove = GetMmoveByAddress (*(mmove_t **)p);
 			if (!mmove)
+			{
 				gi.error ("WriteField1: mmove not in list, can't save game");
+				return;
+			}
 			len = strlen(mmove->mmoveStr)+1;
 		}
 		*(int *)p = len;
@@ -664,7 +670,10 @@ void WriteField2 (FILE *f, field_t *field, byte *base)
 		{
 			func = GetFunctionByAddress (*(byte **)p);
 			if (!func)
+			{
 				gi.error ("WriteField2: function not in list, can't save game");
+				return;
+			}
 			len = strlen(func->funcStr)+1;
 			fwrite (func->funcStr, len, 1, f);
 		}
@@ -674,7 +683,10 @@ void WriteField2 (FILE *f, field_t *field, byte *base)
 		{
 			mmove = GetMmoveByAddress (*(mmove_t **)p);
 			if (!mmove)
+			{
 				gi.error ("WriteField2: mmove not in list, can't save game");
+				return;
+			}
 			len = strlen(mmove->mmoveStr)+1;
 			fwrite (mmove->mmoveStr, len, 1, f);
 		}
@@ -747,9 +759,12 @@ void ReadField (FILE *f, field_t *field, byte *base)
 			*(byte **)p = NULL;
 		else
 		{
-			if (len > sizeof(funcStr))
+			if (len < 0 || (size_t)len > sizeof(funcStr))
+			{
 				gi.error ("ReadField: function name is longer than buffer (%i chars)", sizeof(funcStr));
-			fread (funcStr, len, 1, f);
+				return;
+			}
+			fread (funcStr, (size_t)len, 1, f);
 			if ( !(*(byte **)p = FindFunctionByName (funcStr)) )
 				gi.error ("ReadField: function %s not found in table, can't load game", funcStr);
 		}
@@ -762,9 +777,12 @@ void ReadField (FILE *f, field_t *field, byte *base)
 			*(byte **)p = NULL;
 		else
 		{
-			if (len > sizeof(funcStr))
+			if (len < 0 || (size_t)len > sizeof(funcStr))
+			{
 				gi.error ("ReadField: mmove name is longer than buffer (%i chars)", sizeof(funcStr));
-			fread (funcStr, len, 1, f);
+				return;
+			}
+			fread (funcStr, (size_t)len, 1, f);
 			if ( !(*(mmove_t **)p = FindMmoveByName (funcStr)) )
 				gi.error ("ReadField: mmove %s not found in table, can't load game", funcStr);
 		}
@@ -881,7 +899,10 @@ void WriteGame (char *filename, qboolean autosave)
 
 	f = fopen (filename, "wb");
 	if (!f)
+	{
 		gi.error ("Couldn't open %s", filename);
+		return;
+	}
 
 	memset (str, 0, sizeof(str));
 	strcpy (str, __DATE__);
@@ -923,7 +944,10 @@ void ReadGame (char *filename)
 
 	f = fopen (filename, "rb");
 	if (!f)
+	{
 		gi.error ("Couldn't open %s", filename);
+		return;
+	}
 
 	fread (str, sizeof(str), 1, f);
 #ifndef SAVEGAME_USE_FUNCTION_TABLE
@@ -931,6 +955,7 @@ void ReadGame (char *filename)
 	{
 		fclose (f);
 		gi.error ("Savegame from an older version.\n");
+		return;
 	}
 #else // SAVEGAME_USE_FUNCTION_TABLE
 	// check modname and save version for compatibility instead of build date
@@ -939,6 +964,7 @@ void ReadGame (char *filename)
 	{
 		fclose (f);
 		gi.error ("Savegame from a different game DLL.\n");
+		return;
 	}
 
 	fread (&i, sizeof(i), 1, f);
@@ -946,6 +972,7 @@ void ReadGame (char *filename)
 	{
 		fclose (f);
 		gi.error ("ReadGame: savegame %s is wrong version (%i, should be %i)\n", filename, i, SAVEGAME_VERSION);
+		return;
 	}
 #endif // SAVEGAME_USE_FUNCTION_TABLE
 
@@ -1096,7 +1123,10 @@ void WriteLevel (char *filename)
 
 	f = fopen (filename, "wb");
 	if (!f)
+	{
 		gi.error ("Couldn't open %s", filename);
+		return;
+	}
 
 	// write out edict size for checking
 	i = sizeof(edict_t);
@@ -1179,7 +1209,10 @@ void ReadLevel (char *filename)
 
 	f = fopen (filename, "rb");
 	if (!f)
+	{
 		gi.error ("Couldn't open %s", filename);
+		return;
+	}
 
 	// free any dynamic memory allocated by loading the level
 	// base state
@@ -1195,6 +1228,7 @@ void ReadLevel (char *filename)
 	{
 		fclose (f);
 		gi.error ("ReadLevel: mismatched edict size");
+		return;
 	}
 
 	// check function pointer base address
@@ -1226,6 +1260,7 @@ void ReadLevel (char *filename)
 		{
 			fclose (f);
 			gi.error ("ReadLevel: failed to read entnum");
+			return;
 		}
 		if (entnum == -1)
 			break;

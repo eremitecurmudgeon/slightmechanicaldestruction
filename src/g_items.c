@@ -556,7 +556,7 @@ qboolean Add_Ammo (edict_t *ent, gitem_t *item, int count)
 	int			index;
 	int			max;
 
-	if (!ent->client)
+	if (!ent->client || !item)
 		return false;
 
 	if (item->tag == AMMO_BULLETS)
@@ -1272,6 +1272,8 @@ be on an entity that hasn't spawned yet.
 */
 void SpawnItem (edict_t *ent, gitem_t *item)
 {
+	if (!item)
+		return;
 	PrecacheItem (item);
 
 	// Lazarus: added several spawnflags, plus gave ALL keys trigger_spawn and no_touch

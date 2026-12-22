@@ -611,11 +611,11 @@ void Grenade_Evade (edict_t *monster)
 {
 	edict_t	*grenade;
 	vec3_t	grenade_vec;
-	float	grenade_dist, best_r, best_yaw, r;
+	float	grenade_dist, best_r, best_yaw = 0.0f, r;
 	float	yaw;
 	int		i;
 	vec3_t	forward;
-	vec3_t	pos, best_pos;
+	vec3_t	pos, best_pos = {0, 0, 0};
 	trace_t	tr;
 
 	// We assume on entry here that monster is alive and that he's not already
@@ -1041,7 +1041,7 @@ fire_rocket
 
 void Rocket_Evade (edict_t *rocket, vec3_t	dir, float speed)
 {
-	float	rocket_dist, best_r, best_yaw, dist, r;
+	float	rocket_dist, best_r, best_yaw = 0.0f, dist, r;
 	float	time;
 	float	dot;
 	float	yaw;
@@ -1049,7 +1049,7 @@ void Rocket_Evade (edict_t *rocket, vec3_t	dir, float speed)
 	edict_t	*ent=NULL;
 	trace_t	tr;
 	vec3_t	hitpoint;
-	vec3_t	forward, pos, best_pos;
+	vec3_t	forward, pos, best_pos = {0, 0, 0};
 	vec3_t	rocket_vec, vec;
 
 	// Find out what rocket will hit, assuming everything remains static

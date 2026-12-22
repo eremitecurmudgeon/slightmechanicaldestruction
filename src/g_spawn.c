@@ -493,7 +493,7 @@ char *ED_NewString (char *string)
 
 	for (i=0 ; i< l ; i++)
 	{
-		if (string[i] == '\\' && i < l-1)
+		if (i < l-1 && string[i] == '\\')
 		{
 			i++;
 			if (string[i] == 'n')
@@ -876,7 +876,7 @@ void SpawnEntities (char *mapname, char *entities, char *spawnpoint)
 	i = 1;
 	ent = EDICT_NUM(i);
 	while (i < globals.num_edicts) {
-		if (ent->inuse != 0 || ent->inuse != 1)
+		if (ent->inuse != 0 && ent->inuse != 1)
 			Com_DPrintf("Invalid entity %d\n", i);
 		i++, ent++;
 	}
@@ -1169,7 +1169,7 @@ void SP_worldspawn (edict_t *ent)
 	if (ent->message && ent->message[0])
 	{
 		gi.configstring (CS_NAME, ent->message);
-		strncpy (level.level_name, ent->message, sizeof(level.level_name));
+		Com_sprintf (level.level_name, sizeof(level.level_name), "%s", ent->message);
 	}
 	else
 		strncpy (level.level_name, level.mapname, sizeof(level.level_name));

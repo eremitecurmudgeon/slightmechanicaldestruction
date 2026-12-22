@@ -162,6 +162,8 @@ void laser_sight_think(edict_t *laser)
 
 void SaveEntProps(edict_t *e, FILE *f)
 {
+	if (!f)
+		return;
 	fprintf(f,
 		"================================\n"
 		"entity_state_t\n"
@@ -1261,7 +1263,8 @@ void Cmd_Players_f (edict_t *ent)
 		}
 
 	// sort by frags
-	qsort (index, count, sizeof(index[0]), PlayerSort);
+	if (count > 1)
+		qsort (index, count, sizeof(index[0]), PlayerSort);
 
 	// print information
 	large[0] = 0;
@@ -2177,12 +2180,11 @@ void ClientCommand (edict_t *ent)
 			GameDirRelativePath(parm,filename);
 			strcat(filename,".txt");
 			f = fopen(filename,"w");
-//			for(i=0; i<globals.num_edicts; i++)
-//			{
-//				e = &g_edicts[i];
+			if (f)
+			{
 				SaveEntProps(e,f);
-//			}
-			fclose(f);
+				fclose(f);
+			}
 		} else {
 			gi.dprintf("syntax: properties <filename>\n");
 		}

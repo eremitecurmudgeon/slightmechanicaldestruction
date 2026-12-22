@@ -1253,6 +1253,8 @@ void SP_misc_actor (edict_t *self)
 	}
 	else {
 		self->usermodel = malloc(5);
+		if (!self->usermodel)
+			return;
 		strcpy(self->usermodel,"male");
 	}
 	if( (!Q_stricmp(self->usermodel,"male")) ||
@@ -1756,7 +1758,7 @@ qboolean InPak(char *basedir, char *gamedir, char *filename)
 		if (NULL != (f = fopen(pakfile, "rb")))
 		{
 			num=fread(&pakheader,1,sizeof(pak_header_t),f);
-			if(num >= sizeof(pak_header_t))
+			if(num >= (int)sizeof(pak_header_t))
 			{
 				if( pakheader.id[0] == 'P' &&
 					pakheader.id[1] == 'A' &&
@@ -1933,7 +1935,7 @@ void actor_files ()
 				}
 
 				// If sound is STILL not found, use normal male sounds
-				snprintf(filename, sizeof(filename),"player/male/%s",wavname[j]);
+				Com_sprintf(filename, sizeof(filename),"player/male/%s",wavname[j]);
 				e->actor_sound_index[j] = gi.soundindex(filename);
 			}
 		}

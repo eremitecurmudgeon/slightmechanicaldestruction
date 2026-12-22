@@ -1652,7 +1652,7 @@ void target_locator_init(edict_t *self)
 	int num_points=0;
 	int i, N, nummoves;
 	qboolean looped;
-	edict_t *tgt0, *tgtlast, *target, *next;
+	edict_t *tgt0, *tgtlast = NULL, *target, *next;
 	edict_t *move;
 
 	move = NULL;
@@ -1780,7 +1780,7 @@ void SP_target_locator(edict_t *self)
 
 void use_target_anger(edict_t *self, edict_t *other, edict_t *activator)
 {
-	edict_t		*kill_me, *movetarget;
+	edict_t		*kill_me = NULL, *movetarget;
 	edict_t		*t;
 	vec3_t		vec;
 	float		dist, best_dist;
@@ -3383,7 +3383,7 @@ void SP_target_monitor (edict_t *self)
 		if (!strstr (st.noise, ".wav"))
 			Com_sprintf (buffer, sizeof(buffer), "%s.wav", st.noise);
 		else
-			strncpy (buffer, st.noise, sizeof(buffer));
+			Com_sprintf (buffer, sizeof(buffer), "%s", st.noise);
 		self->noise_index = gi.soundindex (buffer);
 	}
 
@@ -3717,6 +3717,8 @@ void use_target_change (edict_t *self, edict_t *other, edict_t *activator)
 		return;
 	L = strlen(self->target);
 	buffer = (char *)malloc(L+1);
+	if (!buffer)
+		return;
 	strcpy(buffer,self->target);
 	newtarget = strstr(buffer,",");
 	if (newtarget)
@@ -4530,7 +4532,7 @@ void target_viewshake_think(edict_t *self)
 	self->target_ent->client->ps.viewangles[YAW] += self->ideal_yaw;
 	self->ideal_yaw *= -(1.0 - self->angle);
 
-	if (abs(self->ideal_yaw) < 0.01)
+	if (fabsf(self->ideal_yaw) < 0.01f)
 	{
 		if (self->count == 0)
 			G_FreeEdict(self);

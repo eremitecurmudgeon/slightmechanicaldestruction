@@ -509,7 +509,7 @@ long int i;
   // How many lightdata chars are there?
   map->num_lightchars = header.lumps[LUMP_LIGHTDATA].filelen;
 
-  fprintf(stderr, "lightdata count=%d\n",map->num_lightchars);
+  fprintf(stderr, "lightdata count=%ld\n",map->num_lightchars);
 
   if (map->num_lightchars <= 0) return NULL;
 
@@ -647,7 +647,7 @@ long int i;
   // How many surfedge_t records are there?
   map->num_surfedges = header.lumps[LUMP_SURFEDGES].filelen;
 
-  fprintf(stderr, "surfedge count=%d\n",map->num_surfedges);
+  fprintf(stderr, "surfedge count=%ld\n",map->num_surfedges);
 
   if (map->num_surfedges <= 0) return NULL;
 
@@ -833,13 +833,13 @@ long size;
   f = fopen(filepath, "rb");
   if (!f) {
     fprintf(stderr, "fopen: %s\n", strerror(errno));
-    fclose(f);
     return ; }
 
   errno=0;
   fseek(f, 0L, SEEK_END);
   if (errno) {
     fprintf(stderr, "fseek: %s\n", strerror(errno));
+    fclose(f);
     return ; }
 
   errno=0;

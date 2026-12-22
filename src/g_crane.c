@@ -471,7 +471,7 @@ void Crane_Move_Begin (edict_t *ent)
 void G_FindCraneParts()
 {
 	vec3_t  dist;
-	edict_t *cable;
+	edict_t *cable = NULL;
 	edict_t *control;
 	edict_t *beam;
 	edict_t *hoist;
@@ -787,7 +787,7 @@ void crane_control_action(edict_t *control, edict_t *activator, vec3_t point)
 	int    content;
 	edict_t *beam, *cable, *cargo, *hoist, *hook;
 	trace_t tr;
-	vec3_t  center, v;
+	vec3_t  center = {0, 0, 0}, v;
 	vec3_t  end, forward, start, pt;
 	vec3_t  bonk, mins, maxs;
 

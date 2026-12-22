@@ -97,12 +97,12 @@ qboolean SV_movestep (edict_t *ent, vec3_t move, qboolean relink)
 	trace_t		trace;
 	int			i;
 	float		stepsize;
-	float		jumpheight;
+	float		jumpheight = 0.0f;
 	vec3_t		test;
 	int			contents;
 
 	qboolean	canjump;
-	float		d1, d2;
+	float		d1 = 0.0f, d2;
 	int			jump;		// 1=jump up, -1=jump down
 	vec3_t		forward, up;
 	vec3_t		dir;
@@ -705,7 +705,7 @@ void SV_NewChaseDir (edict_t *actor, edict_t *enemy, float dist)
 	}
 
 // try other directions
-	if ( ((rand()&3) & 1) ||  abs(deltay)>abs(deltax))
+	if ( ((rand()&3) & 1) ||  fabsf(deltay)>fabsf(deltax))
 	{
 		tdir=d[1];
 		d[1]=d[2];

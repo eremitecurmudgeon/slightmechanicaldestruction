@@ -112,7 +112,9 @@ void camera_on (edict_t *ent)
 	VectorCopy(ent->mins,faker->mins);
 	VectorCopy(ent->maxs,faker->maxs);
     // create a client so you can pick up items/be shot/etc while in camera
-	cl = (gclient_t *) malloc(sizeof(gclient_t)); 
+	cl = (gclient_t *) malloc(sizeof(gclient_t));
+	if (!cl)
+		return;
 	memset(cl,0,sizeof(gclient_t));
 	ent->client->camplayer->client = cl; 
 	ent->client->camplayer->target_ent = ent;
@@ -195,8 +197,6 @@ edict_t *G_FindNextCamera (edict_t *camera, edict_t *monitor)
 		next = g_edicts;
 		for ( ; next < camera ; next++)
 		{
-			if (next == camera)
-				continue;
 			if (!next->inuse)
 				continue;
 			if (next->deadflag == DEAD_DEAD)
@@ -339,6 +339,8 @@ edict_t *G_FindPrevCamera (edict_t *camera, edict_t *monitor)
 	}
 
 found_one:
+	if(!newcamera)
+		return NULL;
 	if(!(monitor->spawnflags & 32) && (newcamera->svflags & SVF_MONSTER))
 		newcamera->svflags |= SVF_NOCLIENT;
 	return newcamera;

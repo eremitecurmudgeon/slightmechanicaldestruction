@@ -253,7 +253,7 @@ void trackchange_use (edict_t *self, edict_t *other, edict_t *activator)
 
 	// Adjust speed so that "distance" rotation and "height" movement are achieved
 	// simultaneously.
-	tt = fabs(self->viewheight) / self->speed;
+	tt = (float)abs(self->viewheight) / self->speed;
 	tr = fabs(self->moveinfo.distance) / self->speed;
 	time = max(tt,tr);
 	time = 0.1 * ((int)(10.*time-0.5)+1);
@@ -508,7 +508,7 @@ void tracktrain_hide (edict_t *self)
 
 void tracktrain_think (edict_t *self)
 {
-	float	distance, speed, time;
+	float	distance, speed = 0.0f, time = 0.0f;
 	float	yaw, pitch;
 	vec3_t	forward, left, up, f1, l1, u1, v;
 	int		i;
@@ -1207,7 +1207,7 @@ edict_t *NextPathTrack(edict_t *train, edict_t *path)
 
 			if (!next)
 			{
-				float	dot;
+				float	dot = 0.0f;
 
 				// Finally, check this path_track's target and target2
 				if(path->target)
@@ -1225,7 +1225,7 @@ edict_t *NextPathTrack(edict_t *train, edict_t *path)
 				if(path->target2 && !(path->spawnflags & SF_PATH_ALTPATH))
 				{
 					edict_t	*next2;
-					float	dot2;
+					float	dot2 = 0.0f;
 
 					next2 = G_PickTarget (path->target2);
 					if( next2 == path )
@@ -1253,7 +1253,7 @@ edict_t *NextPathTrack(edict_t *train, edict_t *path)
 	}
 	else	// Moving forward
 	{
-		float	dot;
+		float	dot = 0.0f;
 
 		if(path->target)
 		{
@@ -1270,7 +1270,7 @@ edict_t *NextPathTrack(edict_t *train, edict_t *path)
 		if(path->target2 && !(path->spawnflags & SF_PATH_ALTPATH))
 		{
 			edict_t	*next2;
-			float	dot2;
+			float	dot2 = 0.0f;
 
 			next2 = G_PickTarget (path->target2);
 			if( next2 == path )
@@ -1323,7 +1323,7 @@ edict_t *NextPathTrack(edict_t *train, edict_t *path)
 				if(e->target2 && !Q_stricmp(e->target2,path->targetname))
 				{
 					edict_t	*next2;
-					float	dot2;
+					float	dot2 = 0.0f;
 
 					next2 = e;
 					VectorSubtract(next2->s.origin,path->s.origin,to_next);

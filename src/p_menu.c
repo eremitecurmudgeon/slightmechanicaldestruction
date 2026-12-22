@@ -15,6 +15,8 @@ void PMenu_Open(edict_t *ent, pmenu_t *entries, int cur, int num)
 	}
 
 	hnd = malloc(sizeof(*hnd));
+	if (!hnd)
+		return;
 
 	hnd->entries = entries;
 	hnd->num = num;

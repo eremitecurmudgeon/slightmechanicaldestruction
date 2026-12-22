@@ -1058,7 +1058,10 @@ void	SelectSpawnPoint (edict_t *ent, vec3_t origin, vec3_t angles, int *style, i
 				spot = G_Find (spot, FOFS(classname), "info_player_start");
 			}
 			if (!spot)
+			{
 				gi.error ("Couldn't find spawn point %s\n", game.spawnpoint);
+				return;
+			}
 		}
 	}
 
@@ -1279,7 +1282,7 @@ void PutClientInServer (edict_t *ent)
 	vec3_t				mins = {-16, -16, -24};
 	vec3_t				maxs = {16, 16, 32};
 	int					index;
-	vec3_t				spawn_origin, spawn_angles, spawn_viewangles;
+	vec3_t				spawn_origin, spawn_angles, spawn_viewangles = {0, 0, 0};
 	gclient_t			*client;
 	int		i;
 	// tpp
@@ -2207,7 +2210,7 @@ void ClientSpycam(edict_t *ent)
 					if(diff > 180)
 						diff -= 360;
 					camera->ideal_yaw += diff;
-					if((abs(diff) > 100) && camera->vehicle)
+					if((fabsf(diff) > 100) && camera->vehicle)
 					{
 						vec3_t	angles;
 						vec3_t	end, f;
